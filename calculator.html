@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Калькулятор</title>
+<style>
+  :root {
+    --md-sys-color-primary: #6366F1;
+    --md-sys-color-on-primary: #FFFFFF;
+    --md-sys-color-primary-container: #E8E0FF;
+    --md-sys-color-on-primary-container: #311E8E;
+    --md-sys-color-secondary: #6366F1;
+    --md-sys-color-on-secondary: #FFFFFF;
+    --md-sys-color-secondary-container: #E8E0FF;
+    --md-sys-color-on-secondary-container: #311E8E;
+    --md-sys-color-tertiary: #6366F1;
+    --md-sys-color-on-tertiary: #FFFFFF;
+    --md-sys-color-tertiary-container: #E8E0FF;
+    --md-sys-color-on-tertiary-container: #311E8E;
+    --md-sys-color-error: #B3261E;
+    --md-sys-color-error-container: #F9DEDD;
+    --md-sys-color-on-error-container: #4A060E;
+    --md-sys-color-background: #FAFAFA;
+    --md-sys-color-on-background: #1A1A1A;
+    --md-sys-color-surface: #FFFFFF;
+    --md-sys-color-on-surface: #1A1A1A;
+    --md-sys-color-surface-variant: #E7E0EC;
+    --md-sys-color-on-surface-variant: #49454F;
+    --md-sys-color-outline: #7F7784;
+    --md-sys-color-surface-container-highest: #D7D1DB;
+    --md-sys-shape: 28px;
+    --font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; height: 100%; }
+  body {
+    font-family: var(--font-family);
+    background: var(--md-sys-color-background);
+    color: var(--md-sys-color-on-surface);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Material 3 Expressive top bar */
+  header {
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    background: var(--md-sys-color-surface);
+    border-bottom: 1px solid var(--md-sys-color-outlineVariant, var(--md-sys-color-outline));
+    color: var(--md-sys-color-on-surface);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: 0.1px;
+  }
+
+  main { flex: 1; overflow-y: auto; padding: 20px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+
+  /* Дисплей */
+  .display { margin-bottom: 4px; text-align: right; }
+  .expr {
+    font-size: 18px;
+    color: var(--md-sys-color-on-surface-variant);
+    min-height: 24px;
+    word-break: break-all;
+  }
+  .result {
+    font-size: 56px;
+    font-weight: 400;
+    letter-spacing: -2px;
+    color: var(--md-sys-color-on-surface);
+    min-height: 64px;
+    word-break: break-all;
+  }
+
+  .spacer { flex: 1; }
+
+  /* Сетка кнопок */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .keypad.tool-funcs { grid-template-columns: repeat(4, 1fr); margin-bottom: 8px; }
+  .keypad.tool-nums { grid-template-columns: repeat(4, 1fr); }
+
+  button {
+    border: none;
+    border-radius: 50%;
+    aspect-ratio: 1;
+    font-size: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.05s, background 0.15s, opacity 0.15s;
+    touch-action: manipulation;
+    color: var(--md-sys-color-on-surface);
+    background: var(--md-sys-color-surface-container-highest);
+    border: 1px solid transparent;
+  }
+  button:active { transform: scale(0.92); opacity: 0.85; }
+
+  button.action { background: var(--md-sys-color-error-container); color: var(--md-sys-color-on-error-container); border-color: var(--md-sys-color-error-container); }
+  button.op { background: var(--md-sys-color-secondary-container); color: var(--md-sys-color-on-secondary-container); border-color: var(--md-sys-color-secondary-container); }
+  button.func { background: var(--md-sys-color-tertiary-container); color: var(--md-sys-color-on-tertiary-container); border-color: var(--md-sys-color-tertiary-container); }
+  button.eq { background: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); border-color: var(--md-sys-color-primary-container); grid-column: span 2; border-radius: 999px; aspect-ratio: auto; height: 56px; }
+
+  /* Настройки */
+  .settings-card {
+    background: var(--md-sys-color-surface);
+    border-radius: 28px;
+    padding: 20px;
+    border: 1px solid var(--md-sys-color-outlineVariant, var(--md-sys-color-outline));
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .settings-card h2 { margin: 0 0 16px; font-size: 18px; font-weight: 600; color: var(--md-sys-color-on-surface); }
+  .settings-card h3 { margin: 20px 0 12px; font-size: 14px; font-weight: 500; color: var(--md-sys-color-on-surface-variant); text-transform: uppercase; letter-spacing: 0.1px; }
+  .mode-row { display: flex; gap: 8px; }
+  .mode-row label { flex: 1; display: flex; align-items: center; gap: 10px; cursor: pointer; font-size: 16px; color: var(--md-sys-color-on-surface); }
+  .mode-row input { accent-color: var(--md-sys-color-primary); width: 18px; height: 18px; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; font-size: 16px; color: var(--md-sys-color-on-surface); }
+  .switch { position: relative; width: 44px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background: var(--md-sys-color-outline); border-radius: 34px; transition: .2s; }
+  .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  input:checked + .slider { background: var(--md-sys-color-primary); }
+  input:checked + .slider:before { transform: translateX(20px); }
+
+  .colors { display: flex; flex-wrap: wrap; gap: 10px; }
+  .color-chip {
+    width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent; box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+  .color-chip.active { border-color: var(--md-sys-color-outline); transform: scale(1.1); }
+
+  .hint { margin-top: 16px; font-size: 13px; color: var(--md-sys-color-on-surface-variant); line-height: 1.5; }
+
+  /* Монохром: окрасить всё в оттенки выбранного */
+  body.monochrome header { background: color-mix(in srgb, var(--md-sys-color-primary) 6%, white); }
+  body.monochrome .keypad button { background: color-mix(in srgb, var(--md-sys-color-primary) 10%, white); border-color: color-mix(in srgb, var(--md-sys-color-primary) 20%, transparent); }
+  body.monochrome button.eq { background: color-mix(in srgb, var(--md-sys-color-primary) 14%, white); }
+
+  .back-btn {
+    background: none; border: none; font: inherit; color: var(--md-sys-color-primary);
+    font-size: 16px; cursor: pointer; padding: 8px 12px; text-align: left;
+  }
+
+  @media (max-width: 500px) {
+    .result { font-size: 44px; }
+  }
+</style>
+</head>
+<body>
+
+<header id="header">Калькулятор</header>
+
+<main id="main">
+  <div class="display">
+    <div class="expr" id="expr"></div>
+    <div class="result" id="result">0</div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <div class="keypad simple" id="keypadSimple"></div>
+  <div class="keypad tool-funcs" id="keypadToolFuncs"></div>
+  <div class="keypad tool-nums" id="keypadToolNums"></div>
+  <button id="btnC" class="action">C</button>
+</main>
+
+<div class="settings-card" id="settings" style="display:none;">
+  <button class="back-btn" id="btnBack">← Назад</button>
+  <h2>Настройки</h2>
+
+  <h3>Режим калькулятора</h3>
+  <div class="mode-row">
+    <label><input type="radio" name="mode" value="simple"> Простой</label>
+    <label><input type="radio" name="mode" value="tool"> Инструмент</label>
+  </div>
+
+  <h3>Цвет дизайна</h3>
+  <div class="colors" id="colors"></div>
+
+  <div class="switch-row">
+    <span>Монохромный режим</span>
+    <label class="switch">
+      <input type="checkbox" id="chkMono">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="hint">
+    Режим <b>Простой</b> — базовые действия (+ − × ÷, скобки, %).<br>
+    Режим <b>Инструмент</b> — для 8–9 класса: sin/cos/tan (градусы), √, log, ln, abs, fact (!), степени.
+  </div>
+</div>
+
+<script>
+const COLORS = [
+  ["Индиго", "#6366F1"],
+  ["Бирюзовый", "#14B8A6"],
+  ["Алый", "#EF4444"],
+  ["Изумрудный", "#10B981"],
+  ["Янтарный", "#F59E0B"],
+  ["Фиолетовый", "#A855F7"],
+];
+
+let state = {
+  mode: localStorage.getItem("calc_mode") || "simple",
+  accent: localStorage.getItem("calc_accent") || "#6366F1",
+  mono: localStorage.getItem("calc_mono") === "true",
+};
+
+const $expr = document.getElementById("expr");
+const $result = document.getElementById("result");
+const $keypadSimple = document.getElementById("keypadSimple");
+const $keypadToolFuncs = document.getElementById("keypadToolFuncs");
+const $keypadToolNums = document.getElementById("keypadToolNums");
+const $btnC = document.getElementById("btnC");
+const $settings = document.getElementById("settings");
+const $btnBack = document.getElementById("btnBack");
+const $chkMono = document.getElementById("chkMono");
+
+let expression = "";
+
+function applyTheme() {
+  document.documentElement.style.setProperty("--md-sys-color-primary", state.accent);
+  document.body.classList.toggle("monochrome", state.mono);
+  document.body.classList.toggle("tool", state.mode === "tool");
+  $chkMono.checked = state.mono;
+  document.querySelectorAll('input[name="mode"]').forEach(r => r.checked = r.value === state.mode);
+  renderColors();
+}
+
+function save() {
+  localStorage.setItem("calc_mode", state.mode);
+  localStorage.setItem("calc_accent", state.accent);
+  localStorage.setItem("calc_mono", state.mono);
+}
+
+function renderColors() {
+  const box = document.getElementById("colors");
+  box.innerHTML = "";
+  COLORS.forEach(([name, color], i) => {
+    const chip = document.createElement("div");
+    chip.className = "color-chip" + (state.accent === color ? " active" : "");
+    chip.style.backgroundColor = color;
+    chip.title = name;
+    chip.onclick = () => { state.accent = color; save(); applyTheme(); };
+    box.appendChild(chip);
+  });
+}
+
+function keypadSimple() {
+  const rows = [
+    ["C", "CE", "%", "/"],
+    ["7", "8", "9", "*"],
+    ["4", "5", "6", "-"],
+    ["1", "2", "3", "+"],
+    ["0", ".", "="]
+  ];
+  $keypadSimple.innerHTML = "";
+  rows.forEach(row => {
+    row.forEach(key => {
+      const b = document.createElement("button");
+      b.textContent = key;
+      b.onclick = () => press(key);
+      if (key === "C" || key === "CE" || key === "=") b.classList.add("action");
+      if ("/ * - + %".includes(key)) b.classList.add("op");
+      if (key === "=") b.classList.add("eq");
+      $keypadSimple.appendChild(b);
+    });
+  });
+}
+
+function keypadTool() {
+  const funcs = ["sin", "cos", "tan", "√", "log", "ln", "abs", "!"];
+  const nums = [
+    ["7", "8", "9", "/"],
+    ["4", "5", "6", "*"],
+    ["1", "2", "3", "-"],
+    ["0", ".", "=", "+"]
+  ];
+  $keypadToolFuncs.innerHTML = "";
+  funcs.forEach(key => {
+    const b = document.createElement("button");
+    b.textContent = key === "√" ? "√" : (key === "!" ? "!" : key);
+    b.classList.add("func");
+    b.onclick = () => press(key === "√" ? "sqrt" : key === "!" ? "fact" : key);
+    $keypadToolFuncs.appendChild(b);
+  });
+  $keypadToolNums.innerHTML = "";
+  nums.forEach(row => {
+    row.forEach(key => {
+      const b = document.createElement("button");
+      b.textContent = key;
+      b.onclick = () => press(key);
+      if ("/ * - +".includes(key)) b.classList.add("op");
+      if (key === "=") b.classList.add("eq");
+      $keypadToolNums.appendChild(b);
+    });
+  });
+  const bC = document.createElement("button");
+  bC.textContent = "C";
+  bC.className = "action";
+  bC.style.gridColumn = "span 2";
+  bC.style.borderRadius = "999px";
+  bC.style.aspectRatio = "auto";
+  bC.style.height = "56px";
+  bC.onclick = () => press("C");
+  $keypadToolNums.appendChild(bC);
+}
+
+function press(key) {
+  if (key === "C") { expression = ""; $result.textContent = "0"; $expr.textContent = ""; return; }
+  if (key === "CE") { expression = expression.slice(0, -1); render(); return; }
+  if (key === "=") { calc(); return; }
+  expression += key;
+  render();
+}
+
+function render() {
+  $expr.textContent = expression;
+  $result.textContent = expression === "" ? "0" : expression;
+}
+
+function calc() {
+  try {
+    const v = evaluate(expression);
+    if (v === undefined || isNaN(v) || !isFinite(v)) throw new Error();
+    $result.textContent = formatNum(v);
+    expression = formatNum(v);
+  } catch (e) {
+    $result.textContent = "Ошибка";
+    expression = "";
+  }
+  $expr.textContent = "";
+}
+
+function formatNum(v) {
+  if (Math.abs(v) < 1e-10) return "0";
+  const s = v.toString();
+  if (s.length > 14) return v.toExponential(6);
+  return s;
+}
+
+/* ---------- Парсер выражений (как в Android-версии) ---------- */
+function evaluate(expr) {
+  let s = expr.replace(/\s+/g, "").replace(/,/g, ".");
+  let pos = 0;
+  function peek() { return s[pos]; }
+  function next() { return s[pos++]; }
+  function parseExpression() {
+    let v = parseTerm();
+    while (pos < s.length) {
+      const c = peek();
+      if (c === "+") { next(); v += parseTerm(); }
+      else if (c === "-") { next(); v -= parseTerm(); }
+      else break;
+    }
+    return v;
+  }
+  function parseTerm() {
+    let v = parseFactor();
+    while (pos < s.length) {
+      const c = peek();
+      if (c === "*") { next(); v *= parseFactor(); }
+      else if (c === "/") { next(); v /= parseFactor(); }
+      else break;
+    }
+    return v;
+  }
+  function parseFactor() {
+    if (peek() === "(") { next(); const v = parseExpression(); if (peek() === ")") next(); return v; }
+    if (peek() === "+" || peek() === "-") {
+      const sign = next() === "-" ? -1 : 1;
+      return sign * parseFactor();
+    }
+    const name = readLetters();
+    if (name) {
+      if (peek() === "(") {
+        next(); const arg = parseExpression(); if (peek() === ")") next();
+        return runFunc(name, arg);
+      }
+      return NaN;
+    }
+    const num = readNumber();
+    if (num === null) return NaN;
+    let v = num;
+    if (peek() === "%") { next(); v /= 100; }
+    return v;
+  }
+  function readLetters() {
+    let out = "";
+    while (pos < s.length && /[a-zа-яё]/.test(peek().toLowerCase())) out += next().toLowerCase();
+    return out;
+  }
+  function readNumber() {
+    let out = "";
+    while (pos < s.length && (/[\d.]/.test(peek()))) out += next();
+    return out === "" ? null : +out;
+  }
+  function runFunc(name, arg) {
+    switch (name) {
+      case "sin": return Math.sin(arg * Math.PI / 180);
+      case "cos": return Math.cos(arg * Math.PI / 180);
+      case "tan": return Math.tan(arg * Math.PI / 180);
+      case "sqrt": return Math.sqrt(arg);
+      case "log": return Math.log10(arg);
+      case "ln": return Math.log(arg);
+      case "abs": return Math.abs(arg);
+      case "fact": {
+        const n = Math.round(arg);
+        if (arg < 0 || arg !== n || n > 20) return NaN;
+        let f = 1; for (let i = 2; i <= n; i++) f *= i; return f;
+      }
+      default: return NaN;
+    }
+  }
+  const v = parseExpression();
+  return pos === s.length ? v : NaN;
+}
+
+/* --------- UI ---------- */
+document.getElementById("header").onclick = () => {
+  const s = document.getElementById("settings");
+  const show = s.style.display === "none";
+  s.style.display = show ? "block" : "none";
+};
+$btnBack.onclick = () => { $settings.style.display = "none"; };
+document.querySelectorAll('input[name="mode"]').forEach(r => {
+  r.onchange = () => { state.mode = r.value; save(); applyTheme(); initKeypad(); };
+});
+$chkMono.onchange = () => { state.mono = $chkMono.checked; save(); applyTheme(); };
+
+function initKeypad() {
+  if (state.mode === "simple") {
+    $keypadSimple.style.display = "grid";
+    $keypadToolFuncs.style.display = "none";
+    $keypadToolNums.style.display = "none";
+    $btnC.style.display = "none";
+    keypadSimple();
+  } else {
+    $keypadSimple.style.display = "none";
+    $keypadToolFuncs.style.display = "grid";
+    $keypadToolNums.style.display = "grid";
+    $btnC.style.display = "none";
+    keypadTool();
+  }
+}
+
+applyTheme();
+initKeypad();
+render();
+</script>
+
+</body>
+</html>
